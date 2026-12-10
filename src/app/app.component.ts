@@ -31,9 +31,9 @@ const GAUGE_CIRCUMFERENCE = 2 * Math.PI * 54;
 export class AppComponent implements OnDestroy {
   private http = inject(HttpClient);
 
-  // private readonly apiUrl =
-  //   'https://leadhygieneapi-1.onrender.com/api/Clean';
-    private readonly apiUrl = 'https://localhost:7121/api/Clean';
+  private readonly apiUrl =
+    'https://leadhygieneapi-1.onrender.com/api/Clean';
+    // private readonly apiUrl = 'https://localhost:7121/api/Clean';
 
   selectedFile: File | null = null;
   isDragging = false;
