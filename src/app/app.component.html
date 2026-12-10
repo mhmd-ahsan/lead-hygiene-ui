@@ -110,12 +110,12 @@
             <h2>{{ selectedFile?.name }}</h2>
           </div>
           <button type="button" class="btn new-audit-btn" (click)="reset()">
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-    <path d="M3 3v5h5" />
-  </svg>
-  New audit
-</button>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+            New audit
+          </button>
         </div>
 
         <div class="grid">
@@ -132,16 +132,20 @@
               </svg>
               <div class="gauge-label">
                 <strong>{{ cleanPercent.toFixed(0) }}<small>%</small></strong>
-                <span>deliverable</span>
+                <span>passed checks</span>
               </div>
             </div>
             <div class="verdict-copy">
               <span class="stamp">{{ verdict.title }}</span>
               <p>
-                {{ fmt(result.cleanRows) }} of {{ fmt(result.totalRows) }} leads passed every check.
+                {{ fmt(result.cleanRows) }} of {{ fmt(result.totalRows) }} leads passed all available checks.
                 @if (result.flaggedRows > 0) {
-                  The other {{ fmt(result.flaggedRows) }} need attention before you send.
-                } @else {
+                  {{ fmt(result.flaggedRows) }} have detected issues.
+                }
+                @if (result.reviewRows > 0) {
+                  {{ fmt(result.reviewRows) }} need manual review because DNS verification was inconclusive.
+                }
+                @if (result.flaggedRows === 0 && result.reviewRows === 0) {
                   Nothing to fix.
                 }
               </p>
@@ -158,9 +162,13 @@
             <div class="tally-row bad">
               <span>Flagged</span><strong>{{ fmt(result.flaggedRows) }}</strong>
             </div>
-            <div class="split" role="img" [attr.aria-label]="cleanPercent.toFixed(1) + '% clean'">
+            <div class="tally-row review">
+              <span>Review</span><strong>{{ fmt(result.reviewRows) }}</strong>
+            </div>
+            <div class="split" role="img" [attr.aria-label]="cleanPercent.toFixed(1) + '% clean, ' + flaggedPercent.toFixed(1) + '% flagged, ' + reviewPercent.toFixed(1) + '% review'">
               <i class="s-good" [style.width.%]="cleanPercent"></i>
               <i class="s-bad" [style.width.%]="flaggedPercent"></i>
+              <i class="s-review" [style.width.%]="reviewPercent"></i>
             </div>
           </article>
         </div>
@@ -190,10 +198,13 @@
             Download clean leads
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M5.5 9L10 13.5 14.5 9M4 17h12" /></svg>
           </button>
-          <button type="button" class="btn outline" (click)="downloadFullCsv()">Full audited file</button>
           @if (result.flaggedRows > 0) {
             <button type="button" class="btn outline" (click)="downloadFlaggedOnlyCsv()">Flagged only</button>
           }
+          @if (result.reviewRows > 0) {
+            <button type="button" class="btn outline" (click)="downloadReviewOnlyCsv()">Review only</button>
+          }
+          <button type="button" class="btn outline" (click)="downloadFullCsv()">Full audited file</button>
         </div>
       </section>
     }
